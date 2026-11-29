@@ -1,0 +1,1298 @@
+```html
+<!DOCTYPE html>
+<html lang="tg" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обу Ҳавои Ҷаҳонӣ — Зинда ва Дақиқ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Vazirmatn', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background 1.2s ease-in-out;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .theme-clear-day {
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 52%, #1d4ed8 100%);
+        }
+        .theme-clear-night {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
+        }
+        .theme-cloudy {
+            background: linear-gradient(135deg, #475569 0%, #334155 52%, #1e293b 100%);
+        }
+        .theme-rain {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 60%, #0f172a 100%);
+        }
+        .theme-snow {
+            background: linear-gradient(135deg, #38bdf8 0%, #64748b 60%, #334155 100%);
+        }
+        .theme-storm {
+            background: linear-gradient(135deg, #18181b 0%, #3b0764 55%, #09090b 100%);
+        }
+
+        /* Glassmorphism Cards */
+        .glass {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.22);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        /* Subtle Custom Scrollbars */
+        .no-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .no-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="theme-clear-day text-white antialiased selection:bg-white/30">
+
+    <!-- Main App Wrapper -->
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:py-8">
+
+        <!-- Top Bar: App Title, Auto-Refresh Badge, and Global Language Switcher -->
+        <header class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl glass flex items-center justify-center text-yellow-300 text-2xl shadow-lg">
+                        <i class="fa-solid fa-cloud-sun"></i>
+                    </div>
+                    <div>
+                        <h1 id="ui-app-title" class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">Обу Ҳавои Ҷаҳонӣ</h1>
+                        <div class="flex items-center gap-1.5 text-xs text-white/80 mt-1">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                            </span>
+                            <span id="ui-auto-badge">Навсозии худкор: 2 дақ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Language Dropdown -->
+                <div class="md:hidden">
+                    <select id="lang-select-mobile" aria-label="Language"
+                        class="glass-dark text-white text-sm font-medium rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-white/40 cursor-pointer">
+                    </select>
+                </div>
+            </div>
+
+            <!-- Search Bar + GPS Button + Manual Refresh + Desktop Language -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 flex-1 md:max-w-2xl justify-end">
+                <!-- Global Search Input (Countries, Cities, Districts, Villages) -->
+                <div class="relative flex-1 min-w-[210px]">
+                    <div class="glass-dark rounded-2xl flex items-center px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-white/45 transition">
+                        <i id="search-spinner" class="fa-solid fa-magnifying-glass text-white/65 text-sm"></i>
+                        <input id="search-input" type="text" autocomplete="off"
+                            placeholder="Давлат, шаҳр, ноҳия ё деҳа..."
+                            class="bg-transparent border-none outline-none text-white placeholder-white/60 text-sm w-full px-2.5">
+                        <button id="clear-search-btn" type="button" class="hidden text-white/60 hover:text-white p-1 cursor-pointer" title="Clear">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Global Autocomplete Results Dropdown -->
+                    <div id="search-results" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-slate-950/95 backdrop-blur-2xl border border-white/25 shadow-2xl z-50 overflow-hidden max-h-80 overflow-y-auto no-scrollbar">
+                    </div>
+                </div>
+
+                <!-- GPS Location Button -->
+                <button id="gps-btn" type="button"
+                    class="glass hover:bg-white/25 active:scale-95 transition rounded-2xl px-3.5 py-2.5 text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer"
+                    title="GPS">
+                    <i id="gps-icon" class="fa-solid fa-location-crosshairs text-emerald-300"></i>
+                    <span id="ui-gps-btn" class="hidden sm:inline">Ҷойгиршавӣ</span>
+                </button>
+
+                <!-- Manual Refresh Button -->
+                <button id="refresh-btn" type="button"
+                    class="glass hover:bg-white/25 active:scale-95 transition rounded-2xl p-2.5 text-sm font-medium flex items-center justify-center shrink-0 cursor-pointer"
+                    title="Refresh">
+                    <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                </button>
+
+                <!-- Desktop Language Dropdown -->
+                <div class="hidden md:block shrink-0">
+                    <select id="lang-select-desktop" aria-label="Language"
+                        class="glass-dark text-white text-sm font-medium rounded-2xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-white/40 cursor-pointer">
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Saved Places Quick Chips (If user has searched/saved places) -->
+        <div id="saved-places-bar" class="hidden mb-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <span class="text-xs text-white/70 shrink-0 flex items-center gap-1.5 px-1">
+                <i class="fa-solid fa-bookmark text-amber-300"></i>
+                <span id="ui-saved-label">Захирашуда:</span>
+            </span>
+            <div id="saved-places-chips" class="flex items-center gap-2"></div>
+        </div>
+
+        <!-- Status & Live 2-Minute Countdown Bar -->
+        <div id="status-bar" class="glass-dark rounded-2xl px-4 py-2.5 mb-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-white/90">
+            <div class="flex items-center gap-2">
+                <i id="status-icon" class="fa-solid fa-satellite-dish text-emerald-400"></i>
+                <span id="status-text">Дар ҳоли боргирии маълумоти дақиқ...</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-white/80 font-mono text-xs">
+                <span id="last-updated-text">--:--:--</span>
+                <span class="bg-white/15 px-2.5 py-0.5 rounded-lg font-semibold text-emerald-300" id="countdown-pill">02:00</span>
+            </div>
+        </div>
+
+        <!-- Main Weather Sections -->
+        <main class="space-y-6">
+            <!-- 1. Hero Current Weather Card -->
+            <section class="glass rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <!-- Location & Temperature -->
+                    <div class="text-center md:text-start space-y-2 max-w-xl">
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                            <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-medium">
+                                <i id="location-mode-icon" class="fa-solid fa-location-dot text-emerald-300"></i>
+                                <span id="location-mode-label">Макони захирашуда</span>
+                            </div>
+                            <span id="saved-badge" class="inline-flex items-center gap-1 bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 px-2.5 py-1 rounded-full text-[11px] font-medium">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                                <span id="ui-saved-badge">Захира шуд</span>
+                            </span>
+                        </div>
+
+                        <h2 id="city-name" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Душанбе</h2>
+                        <p id="country-name" class="text-white/80 text-sm sm:text-base">Тоҷикистон</p>
+
+                        <div class="pt-2 flex items-center justify-center md:justify-start gap-4">
+                            <span id="current-temp" class="text-6xl sm:text-7xl font-extrabold tracking-tighter">--°</span>
+                            <div class="text-start">
+                                <p id="weather-desc" class="text-lg sm:text-xl font-semibold capitalize">--</p>
+                                <p class="text-sm text-white/85">
+                                    <span id="ui-feels-like">Ҳис мешавад</span>: <span id="feels-like" class="font-semibold">--°</span>
+                                </p>
+                                <p class="text-xs text-white/75 mt-0.5">
+                                    <span id="ui-high">Баланд</span>: <span id="temp-max">--°</span> •
+                                    <span id="ui-low">Паст</span>: <span id="temp-min">--°</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Animated Weather Icon & Coordinates -->
+                    <div class="flex flex-col items-center justify-center shrink-0">
+                        <div id="hero-weather-icon" class="text-7xl sm:text-8xl animate-float drop-shadow-2xl">
+                            <i class="fa-solid fa-sun text-yellow-300"></i>
+                        </div>
+                        <div id="coordinates-badge" class="mt-4 text-[11px] font-mono text-white/70 bg-black/25 px-3.5 py-1 rounded-full">
+                            GPS: --, --
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Hourly Forecast (24 Hours) -->
+            <section class="glass rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-sky-300"></i>
+                        <span id="ui-hourly-title">Пешгӯии соатбайъ (24 соат)</span>
+                    </h3>
+                </div>
+                <div id="hourly-container" class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- 3. 7-Day Forecast -->
+            <section class="glass rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-days text-emerald-300"></i>
+                        <span id="ui-daily-title">Пешгӯии 7-рӯза</span>
+                    </h3>
+                </div>
+                <div id="daily-container" class="divide-y divide-white/10">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- 4. Detailed Weather Metrics Grid (Placed at the Very Bottom as Requested) -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                <!-- Wind Speed & Direction -->
+                <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                        <i class="fa-solid fa-wind text-sky-300"></i>
+                        <span id="ui-wind">Шамол</span>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex items-baseline gap-1">
+                            <span id="metric-wind" class="text-xl font-bold">--</span>
+                            <span id="ui-wind-unit" class="text-xs text-white/75">км/с</span>
+                        </div>
+                        <div id="metric-wind-dir" class="text-[11px] text-white/65 mt-0.5">--</div>
+                    </div>
+                </div>
+
+                <!-- Precipitation & Rain Chance -->
+                <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                        <i class="fa-solid fa-cloud-rain text-cyan-300"></i>
+                        <span id="ui-rain-chance">Бориш</span>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex items-baseline gap-1">
+                            <span id="metric-rain" class="text-xl font-bold">--</span>
+                            <span class="text-xs text-white/75">%</span>
+                        </div>
+                        <div id="metric-precip-mm" class="text-[11px] text-white/65 mt-0.5">0.0 мм</div>
+                    </div>
+                </div>
+
+                <!-- Humidity -->
+                <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                        <i class="fa-solid fa-droplet text-blue-300"></i>
+                        <span id="ui-humidity">Намнокӣ</span>
+                    </div>
+                    <div class="mt-3">
+                        <span id="metric-humidity" class="text-xl font-bold">--</span>
+                        <span class="text-xs text-white/75">%</span>
+                    </div>
+                </div>
+
+                <!-- Cloud Cover -->
+                <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                        <i class="fa-solid fa-cloud text-slate-200"></i>
+                        <span id="ui-clouds">Абрнокӣ</span>
+                    </div>
+                    <div class="mt-3">
+                        <span id="metric-clouds" class="text-xl font-bold">--</span>
+                        <span class="text-xs text-white/75">%</span>
+                    </div>
+                </div>
+
+                <!-- UV Index -->
+                <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                        <i class="fa-solid fa-sun text-amber-300"></i>
+                        <span id="ui-uv">Индекси UV</span>
+                    </div>
+                    <div class="mt-3">
+                        <span id="metric-uv" class="text-xl font-bold">--</span>
+                    </div>
+                </div>
+
+                <!-- Atmospheric Pressure -->
+                <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                        <i class="fa-solid fa-gauge-high text-indigo-300"></i>
+                        <span id="ui-pressure">Фишор</span>
+                    </div>
+                    <div class="mt-3">
+                        <span id="metric-pressure" class="text-xl font-bold">--</span>
+                        <span class="text-xs text-white/75">hPa</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-xs text-white/60">
+            <p id="ui-footer">Пойгоҳи ҷаҳонии деҳаҳо, ноҳияҳо ва шаҳрҳо • OpenStreetMap & Open-Meteo</p>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. FULL MULTI-LANGUAGE DICTIONARY (14 WORLD LANGUAGES)
+         * ============================================================================
+         */
+        const LANGUAGES = {
+            tg: {
+                name: "🇹🇯 Тоҷикӣ",
+                dir: "ltr",
+                appTitle: "Обу Ҳавои Ҷаҳонӣ",
+                autoBadge: "Навсозии худкор: 2 дақ",
+                searchPlaceholder: "Давлат, шаҳр, ноҳия ё деҳа (мас: Ҳисор деҳаи Д.Нав)...",
+                gpsBtn: "Ҷойгиршавӣ",
+                savedLabel: "Захирашуда:",
+                savedBadge: "Дар хотира захира шуд",
+                gpsLiveLabel: "GPS Дақиқ (Зинда)",
+                ipLiveLabel: "Макони шабакавӣ (IP)",
+                savedCityLabel: "Макони захирашуда",
+                detectingGps: "Дарёфти ҷойгиршавии дақиқи телефон (GPS)...",
+                gpsUpdated: "Ҷойгиршавии дақиқи шумо ёфт ва захира шуд",
+                ipFallbackUsed: "Ҷойгиршавии шумо тавассути шабака муайян ва захира шуд",
+                gpsBlockedFallback: "GPS дар ин равзана маҳдуд аст — макони захирашуда нишон дода мешавад",
+                updatingNow: "Дар ҳоли навсозии маълумоти дақиқ...",
+                lastUpdated: "Навсозӣ",
+                feelsLike: "Ҳис мешавад",
+                high: "Баланд",
+                low: "Паст",
+                wind: "Шамол",
+                windUnit: "км/с",
+                humidity: "Намнокӣ",
+                pressure: "Фишор",
+                uv: "Индекси UV",
+                rainChance: "Бориш",
+                clouds: "Абрнокӣ",
+                hourlyTitle: "Пешгӯии соатбайъ (24 соат)",
+                dailyTitle: "Пешгӯии 7-рӯза",
+                today: "Имрӯз",
+                now: "Ҳозир",
+                noResults: "Ягон деҳа, ноҳия ё шаҳр ёфт нашуд",
+                searching: "Ҷустуҷӯ дар тамоми ҷаҳон...",
+                placeTypes: {
+                    village: "Деҳа",
+                    hamlet: "Деҳача",
+                    town: "Шаҳрак",
+                    city: "Шаҳр",
+                    county: "Ноҳия",
+                    district: "Ноҳия",
+                    state: "Вилоят",
+                    country: "Давлат"
+                },
+                windDirs: ["Шм", "Шм-Шқ", "Шқ", "Ҷн-Шқ", "Ҷн", "Ҷн-Ғр", "Ғр", "Шм-Ғр"],
+                footer: "Пойгоҳи ҷаҳонии деҳаҳо, ноҳияҳо ва шаҳрҳо • OpenStreetMap & Open-Meteo",
+                days: ["Якшанбе", "Душанбе", "Сешанбе", "Чоршанбе", "Панҷшанбе", "Ҷумъа", "Шанбе"],
+                wmo: {
+                    0: "Осмони соф", 1: "Асосан соф", 2: "Қисман абрнок", 3: "Абрнок",
+                    45: "Туман", 48: "Туман ва қирав",
+                    51: "Борони майдаи сабук", 53: "Борони майда", 55: "Борони майдаи зич",
+                    56: "Борони яхбандаи сабук", 57: "Борони яхбанда",
+                    61: "Борони сабук", 63: "Борон", 65: "Борони сахт",
+                    66: "Борони яхбанда", 67: "Борони сахти яхбанда",
+                    71: "Барфи сабук", 73: "Барф", 75: "Барфи сахт", 77: "Донаҳои барф",
+                    80: "Борони кӯтоҳмуддат", 81: "Борони шадид", 82: "Селборон",
+                    85: "Барфбории сабук", 86: "Барфбории шадид",
+                    95: "Раъду барқ", 96: "Раъду барқ бо жола", 99: "Раъду барқи шадид бо жола"
+                }
+            },
+            ru: {
+                name: "🇷🇺 Русский",
+                dir: "ltr",
+                appTitle: "Мировая Погода Live",
+                autoBadge: "Автообновление: 2 мин",
+                searchPlaceholder: "Страна, город, район или село...",
+                gpsBtn: "Геопозиция",
+                savedLabel: "Сохранённые:",
+                savedBadge: "Сохранено в памяти",
+                gpsLiveLabel: "Точный GPS (Live)",
+                ipLiveLabel: "Локация по сети (IP)",
+                savedCityLabel: "Сохранённое место",
+                detectingGps: "Определение точной геопозиции телефона (GPS)...",
+                gpsUpdated: "Ваша точная геопозиция определена и сохранена",
+                ipFallbackUsed: "Локация определена по сети и сохранена",
+                gpsBlockedFallback: "GPS ограничен в окне предпросмотра — показано сохранённое место",
+                updatingNow: "Обновление точных данных...",
+                lastUpdated: "Обновлено",
+                feelsLike: "Ощущается как",
+                high: "Макс",
+                low: "Мин",
+                wind: "Ветер",
+                windUnit: "км/ч",
+                humidity: "Влажность",
+                pressure: "Давление",
+                uv: "УФ-индекс",
+                rainChance: "Осадки",
+                clouds: "Облачность",
+                hourlyTitle: "Почасовой прогноз (24 часа)",
+                dailyTitle: "Прогноз на 7 дней",
+                today: "Сегодня",
+                now: "Сейчас",
+                noResults: "Населённый пункт не найден",
+                searching: "Поиск по всему миру...",
+                placeTypes: {
+                    village: "Село / Деха",
+                    hamlet: "Деревня",
+                    town: "Посёлок",
+                    city: "Город",
+                    county: "Район",
+                    district: "Район",
+                    state: "Область",
+                    country: "Страна"
+                },
+                windDirs: ["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"],
+                footer: "Глобальная база сёл, районов и городов • OpenStreetMap & Open-Meteo",
+                days: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
+                wmo: {
+                    0: "Ясно", 1: "Преимущественно ясно", 2: "Переменная облачность", 3: "Пасмурно",
+                    45: "Туман", 48: "Изморозь",
+                    51: "Лёгкая морось", 53: "Морось", 55: "Сильная морось",
+                    56: "Ледяная морось", 57: "Сильная ледяная морось",
+                    61: "Небольшой дождь", 63: "Дождь", 65: "Сильный дождь",
+                    66: "Ледяной дождь", 67: "Сильный ледяной дождь",
+                    71: "Небольшой снег", 73: "Снег", 75: "Сильный снегопад", 77: "Снежные зёрна",
+                    80: "Кратковременный ливень", 81: "Ливень", 82: "Сильный ливень",
+                    85: "Снегопад", 86: "Сильный снегопад",
+                    95: "Гроза", 96: "Гроза с градом", 99: "Сильная гроза с градом"
+                }
+            },
+            en: {
+                name: "🇺🇸 English",
+                dir: "ltr",
+                appTitle: "Global Live Weather",
+                autoBadge: "Auto-refresh: 2 min",
+                searchPlaceholder: "Country, city, district, or village...",
+                gpsBtn: "My Location",
+                savedLabel: "Saved:",
+                savedBadge: "Saved to device",
+                gpsLiveLabel: "Exact GPS (Live)",
+                ipLiveLabel: "Network Location (IP)",
+                savedCityLabel: "Saved Location",
+                detectingGps: "Detecting exact device GPS coordinates...",
+                gpsUpdated: "Your exact location was detected and saved",
+                ipFallbackUsed: "Location detected via network and saved",
+                gpsBlockedFallback: "GPS restricted in sandbox — showing saved location",
+                updatingNow: "Refreshing hyper-local weather...",
+                lastUpdated: "Updated",
+                feelsLike: "Feels like",
+                high: "H",
+                low: "L",
+                wind: "Wind",
+                windUnit: "km/h",
+                humidity: "Humidity",
+                pressure: "Pressure",
+                uv: "UV Index",
+                rainChance: "Precip.",
+                clouds: "Cloud Cover",
+                hourlyTitle: "Hourly Forecast (24h)",
+                dailyTitle: "7-Day Forecast",
+                today: "Today",
+                now: "Now",
+                noResults: "No village, district, or city found",
+                searching: "Searching worldwide...",
+                placeTypes: {
+                    village: "Village",
+                    hamlet: "Hamlet",
+                    town: "Town",
+                    city: "City",
+                    county: "District",
+                    district: "District",
+                    state: "Region",
+                    country: "Country"
+                },
+                windDirs: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+                footer: "Global database of villages, districts & cities • OpenStreetMap & Open-Meteo",
+                days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                wmo: {
+                    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+                    45: "Fog", 48: "Depositing rime fog",
+                    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+                    56: "Light freezing drizzle", 57: "Dense freezing drizzle",
+                    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+                    66: "Light freezing rain", 67: "Heavy freezing rain",
+                    71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
+                    80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+                    85: "Slight snow showers", 86: "Heavy snow showers",
+                    95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Severe thunderstorm with hail"
+                }
+            },
+            uz: {
+                name: "🇺🇿 Oʻzbekcha",
+                dir: "ltr",
+                appTitle: "Jahon Ob-havosi Live",
+                autoBadge: "Avto-yangilanish: 2 daq",
+                searchPlaceholder: "Davlat, shahar, tuman yoki qishloq...",
+                gpsBtn: "Joylashuv",
+                savedLabel: "Saqlangan:",
+                savedBadge: "Xotiraga saqlandi",
+                gpsLiveLabel: "Aniq GPS (Jonli)",
+                ipLiveLabel: "Tarmoq joylashuvi (IP)",
+                savedCityLabel: "Saqlangan joy",
+                detectingGps: "Telefonning aniq GPS joylashuvi aniqlanmoqda...",
+                gpsUpdated: "Joylashuvingiz aniqlandi va saqlandi",
+                ipFallbackUsed: "Joylashuv tarmoq orqali aniqlandi va saqlandi",
+                gpsBlockedFallback: "GPS cheklangan — saqlangan joy koʻrsatilmoqda",
+                updatingNow: "Maʼlumotlar yangilanmoqda...",
+                lastUpdated: "Yangilandi",
+                feelsLike: "His qilinadi",
+                high: "Yuqori",
+                low: "Past",
+                wind: "Shamol",
+                windUnit: "km/s",
+                humidity: "Namlik",
+                pressure: "Bosim",
+                uv: "UV indeksi",
+                rainChance: "Yogʻingarchilik",
+                clouds: "Bulutlilik",
+                hourlyTitle: "Soatlik prognoz (24 soat)",
+                dailyTitle: "7 kunlik prognoz",
+                today: "Bugun",
+                now: "Hozir",
+                noResults: "Qishloq, tuman yoki shahar topilmadi",
+                searching: "Dunyo boʻylab qidirilmoqda...",
+                placeTypes: {
+                    village: "Qishloq",
+                    hamlet: "Qishloqcha",
+                    town: "Shaharcha",
+                    city: "Shahar",
+                    county: "Tuman",
+                    district: "Tuman",
+                    state: "Viloyat",
+                    country: "Davlat"
+                },
+                windDirs: ["Sh", "Sh-Shq", "Shq", "J-Shq", "J", "J-Gʻ", "Gʻ", "Sh-Gʻ"],
+                footer: "Qishloqlar, tumanlar va shaharlarning global bazasi",
+                days: ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"],
+                wmo: {
+                    0: "Ochiq osmon", 1: "Asosan ochiq", 2: "Qisman bulutli", 3: "Bulutli",
+                    45: "Tuman", 48: "Qirovli tuman",
+                    51: "Yengil mayda yomgʻir", 53: "Mayda yomgʻir", 55: "Qalin mayda yomgʻir",
+                    56: "Muzlaydigan mayda yomgʻir", 57: "Kuchli muzlaydigan yomgʻir",
+                    61: "Yengil yomgʻir", 63: "Yomgʻir", 65: "Kuchli yomgʻir",
+                    66: "Muzlaydigan yomgʻir", 67: "Kuchli muzlaydigan yomgʻir",
+                    71: "Yengil qor", 73: "Qor", 75: "Kuchli qor", 77: "Qor donalari",
+                    80: "Qisqa muddatli jala", 81: "Jala", 82: "Kuchli jala",
+                    85: "Qor boʻroni", 86: "Kuchli qor boʻroni",
+                    95: "Momaqaldiroq", 96: "Doʻlli momaqaldiroq", 99: "Kuchli doʻlli momaqaldiroq"
+                }
+            },
+            fa: {
+                name: "🇮🇷 فارسی",
+                dir: "rtl",
+                appTitle: "هواشناسی جهانی زنده",
+                autoBadge: "بروزرسانی خودکار: ۲ دقیقه",
+                searchPlaceholder: "کشور، شهر، شهرستان یا روستا...",
+                gpsBtn: "موقعیت من",
+                savedLabel: "ذخیره‌شده:",
+                savedBadge: "در حافظه ذخیره شد",
+                gpsLiveLabel: "GPS دقیق (زنده)",
+                ipLiveLabel: "موقعیت شبکه (IP)",
+                savedCityLabel: "مکان ذخیره‌شده",
+                detectingGps: "در حال دریافت موقعیت دقیق GPS...",
+                gpsUpdated: "موقعیت دقیق شما شناسایی و ذخیره شد",
+                ipFallbackUsed: "موقعیت از طریق شبکه شناسایی و ذخیره شد",
+                gpsBlockedFallback: "دسترسی GPS محدود است — نمایش مکان ذخیره‌شده",
+                updatingNow: "در حال بروزرسانی...",
+                lastUpdated: "بروزرسانی",
+                feelsLike: "دمای حسی",
+                high: "بیشینه",
+                low: "کمینه",
+                wind: "باد",
+                windUnit: "km/h",
+                humidity: "رطوبت",
+                pressure: "فشار هوا",
+                uv: "شاخص UV",
+                rainChance: "بارش",
+                clouds: "پوشش ابر",
+                hourlyTitle: "پیش‌بینی ساعتی (۲۴ ساعت)",
+                dailyTitle: "پیش‌بینی ۷ روزه",
+                today: "امروز",
+                now: "اکنون",
+                noResults: "روستا، شهرستان یا شهری یافت نشد",
+                searching: "در حال جستجو در سراسر جهان...",
+                placeTypes: {
+                    village: "روستا",
+                    hamlet: "آبادی",
+                    town: "شهرک",
+                    city: "شهر",
+                    county: "شهرستان",
+                    district: "بخش",
+                    state: "استان",
+                    country: "کشور"
+                },
+                windDirs: ["ش", "ش‌شر", "شر", "ج‌شر", "ج", "ج‌غ", "غ", "ش‌غ"],
+                footer: "پایگاه جهانی روستاها، شهرستان‌ها و شهرها",
+                days: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه"],
+                wmo: {
+                    0: "آسمان صاف", 1: "کمی ابری", 2: "نیمه‌ابری", 3: "ابری",
+                    45: "مه", 48: "مه یخ‌زده",
+                    51: "نم‌نم باران خفیف", 53: "نم‌نم باران", 55: "نم‌نم باران شدید",
+                    56: "باران یخ‌زده خفیف", 57: "باران یخ‌زده شدید",
+                    61: "باران خفیف", 63: "باران", 65: "باران شدید",
+                    66: "باران یخ‌زده", 67: "باران یخ‌زده شدید",
+                    71: "برف خفیف", 73: "برف", 75: "برف سنگین", 77: "دانه‌های برف",
+                    80: "رگبار خفیف", 81: "رگبار باران", 82: "رگبار شدید",
+                    85: "رگبار برف", 86: "کولاک برف",
+                    95: "رعد و برق", 96: "رعد و برق همراه با تگرگ", 99: "طوفان شدید و تگرگ"
+                }
+            },
+            ar: {
+                name: "🇸🇦 العربية",
+                dir: "rtl",
+                appTitle: "الطقس العالمي المباشر",
+                autoBadge: "تحديث تلقائي: دقيقتان",
+                searchPlaceholder: "دولة، مدينة، منطقة أو قرية...",
+                gpsBtn: "موقعي",
+                savedLabel: "المحفوظة:",
+                savedBadge: "تم الحفظ",
+                gpsLiveLabel: "GPS دقيق (مباشر)",
+                ipLiveLabel: "موقع الشبكة (IP)",
+                savedCityLabel: "الموقع المحفوظ",
+                detectingGps: "جاري تحديد موقع GPS الدقيق...",
+                gpsUpdated: "تم تحديد موقعك الدقيق وحفظه",
+                ipFallbackUsed: "تم تحديد الموقع عبر الشبكة وحفظه",
+                gpsBlockedFallback: "GPS مقيد — عرض الموقع المحفوظ",
+                updatingNow: "جاري تحديث البيانات...",
+                lastUpdated: "آخر تحديث",
+                feelsLike: "الشعور الحقيقي",
+                high: "العظمى",
+                low: "الصغرى",
+                wind: "الرياح",
+                windUnit: "كم/س",
+                humidity: "الرطوبة",
+                pressure: "الضغط",
+                uv: "مؤشر الأشعة",
+                rainChance: "هطول الأمطار",
+                clouds: "الغيوم",
+                hourlyTitle: "توقعات الساعات القادمة (24 ساعة)",
+                dailyTitle: "توقعات 7 أيام",
+                today: "اليوم",
+                now: "الآن",
+                noResults: "لم يتم العثور على قرية أو مدينة",
+                searching: "جاري البحث حول العالم...",
+                placeTypes: {
+                    village: "قرية",
+                    hamlet: "عزبة",
+                    town: "بلدة",
+                    city: "مدينة",
+                    county: "منطقة",
+                    district: "حي",
+                    state: "محافظة",
+                    country: "دولة"
+                },
+                windDirs: ["ش", "ش ق", "ق", "ج ق", "ج", "ج غ", "غ", "ش غ"],
+                footer: "قاعدة بيانات عالمية للقرى والمناطق والمدن",
+                days: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+                wmo: {
+                    0: "سماء صافية", 1: "صافي غالباً", 2: "غائم جزئياً", 3: "غائم كلياً",
+                    45: "ضباب", 48: "ضباب متجمد",
+                    51: "رذاذ خفيف", 53: "رذاذ معتدل", 55: "رذاذ كثيف",
+                    56: "رذاذ متجمد خفيف", 57: "رذاذ متجمد كثيف",
+                    61: "مطر خفيف", 63: "مطر معتدل", 65: "مطر غزير",
+                    66: "مطر متجمد", 67: "مطر متجمد غزير",
+                    71: "ثلوج خفيفة", 73: "ثلوج", 75: "ثلوج كثيفة", 77: "حبيبات ثلجية",
+                    80: "زخات مطر خفيفة", 81: "زخات مطر", 82: "زخات مطر عنيفة",
+                    85: "زخات ثلجية", 86: "عاصفة ثلجية",
+                    95: "عاصفة رعدية", 96: "عاصفة رعدية مع برد", 99: "عاصفة رعدية شديدة مع برد"
+                }
+            },
+            tr: {
+                name: "🇹🇷 Türkçe",
+                dir: "ltr",
+                appTitle: "Küresel Canlı Hava",
+                autoBadge: "Oto-yenileme: 2 dk",
+                searchPlaceholder: "Ülke, şehir, ilçe veya köy ara...",
+                gpsBtn: "Konumum",
+                savedLabel: "Kayıtlı:",
+                savedBadge: "Cihaza kaydedildi",
+                gpsLiveLabel: "Tam GPS (Canlı)",
+                ipLiveLabel: "Ağ Konumu (IP)",
+                savedCityLabel: "Kayıtlı Konum",
+                detectingGps: "Cihazın tam GPS konumu alınıyor...",
+                gpsUpdated: "Tam konumunuz bulundu ve kaydedildi",
+                ipFallbackUsed: "Konum ağ üzerinden bulundu ve kaydedildi",
+                gpsBlockedFallback: "GPS kısıtlı — kayıtlı konum gösteriliyor",
+                updatingNow: "Veriler güncelleniyor...",
+                lastUpdated: "Güncellendi",
+                feelsLike: "Hissedilen",
+                high: "Y",
+                low: "D",
+                wind: "Rüzgar",
+                windUnit: "km/s",
+                humidity: "Nem",
+                pressure: "Basınç",
+                uv: "UV İndeksi",
+                rainChance: "Yağış",
+                clouds: "Bulutluluk",
+                hourlyTitle: "Saatlik Tahmin (24 Saat)",
+                dailyTitle: "7 Günlük Tahmin",
+                today: "Bugün",
+                now: "Şimdi",
+                noResults: "Köy, ilçe veya şehir bulunamadı",
+                searching: "Dünya genelinde aranıyor...",
+                placeTypes: {
+                    village: "Köy",
+                    hamlet: "Mezra",
+                    town: "Kasaba",
+                    city: "Şehir",
+                    county: "İlçe",
+                    district: "İlçe",
+                    state: "İl",
+                    country: "Ülke"
+                },
+                windDirs: ["K", "KD", "D", "GD", "G", "GB", "B", "KB"],
+                footer: "Köyler, ilçeler ve şehirler için küresel veri tabanı",
+                days: ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"],
+                wmo: {
+                    0: "Açık gökyüzü", 1: "Çoğunlukla açık", 2: "Parçalı bulutlu", 3: "Kapalı",
+                    45: "Sisli", 48: "Kırağılı sis",
+                    51: "Hafif çiseleme", 53: "Çiseleme", 55: "Yoğun çiseleme",
+                    56: "Hafif dondurucu çiseleme", 57: "Yoğun dondurucu çiseleme",
+                    61: "Hafif yağmur", 63: "Yağmurlu", 65: "Şiddetli yağmur",
+                    66: "Dondurucu yağmur", 67: "Şiddetli dondurucu yağmur",
+                    71: "Hafif kar", 73: "Kar yağışlı", 75: "Yoğun kar", 77: "Kar taneleri",
+                    80: "Hafif sağanak", 81: "Sağanak yağış", 82: "Şiddetli sağanak",
+                    85: "Hafif kar sağanağı", 86: "Yoğun kar sağanağı",
+                    95: "Gök gürültülü fırtına", 96: "Dolu ile fırtına", 99: "Şiddetli dolu fırtınası"
+                }
+            },
+            de: {
+                name: "🇩🇪 Deutsch",
+                dir: "ltr",
+                appTitle: "Weltwetter Live",
+                autoBadge: "Auto-Update: 2 Min",
+                searchPlaceholder: "Land, Stadt, Bezirk oder Dorf...",
+                gpsBtn: "Mein GPS",
+                savedLabel: "Gespeichert:",
+                savedBadge: "Gespeichert",
+                gpsLiveLabel: "Exaktes GPS",
+                ipLiveLabel: "Netzwerk-Standort",
+                savedCityLabel: "Gespeicherter Ort",
+                detectingGps: "Ermittle genauen GPS-Standort...",
+                gpsUpdated: "Standort erkannt und gespeichert",
+                ipFallbackUsed: "Standort über Netzwerk erkannt",
+                gpsBlockedFallback: "GPS eingeschränkt — gespeicherter Ort aktiv",
+                updatingNow: "Aktualisiere Daten...",
+                lastUpdated: "Aktualisiert",
+                feelsLike: "Gefühlt wie",
+                high: "H",
+                low: "T",
+                wind: "Wind",
+                windUnit: "km/h",
+                humidity: "Luftfeuchte",
+                pressure: "Luftdruck",
+                uv: "UV-Index",
+                rainChance: "Niederschlag",
+                clouds: "Bewölkung",
+                hourlyTitle: "Stündliche Vorhersage (24 Std.)",
+                dailyTitle: "7-Tage-Vorhersage",
+                today: "Heute",
+                now: "Jetzt",
+                noResults: "Kein Dorf oder Stadt gefunden",
+                searching: "Weltweite Suche...",
+                placeTypes: { village: "Dorf", hamlet: "Weiler", town: "Kleinstadt", city: "Stadt", county: "Bezirk", district: "Bezirk", state: "Region", country: "Land" },
+                windDirs: ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
+                footer: "Globale Datenbank für Dörfer, Bezirke und Städte",
+                days: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+                wmo: {
+                    0: "Klarer Himmel", 1: "Überwiegend klar", 2: "Teilweise bewölkt", 3: "Bedeckt",
+                    45: "Nebel", 48: "Raureifnebel", 51: "Leichter Nieselregen", 53: "Nieselregen", 55: "Starker Nieselregen",
+                    56: "Gefrierender Nieselregen", 57: "Starker gefrierender Nieselregen", 61: "Leichter Regen", 63: "Mäßiger Regen", 65: "Starker Regen",
+                    66: "Gefrierender Regen", 67: "Starker gefrierender Regen", 71: "Leichter Schneefall", 73: "Schneefall", 75: "Starker Schneefall", 77: "Schneegriesel",
+                    80: "Leichte Regenschauer", 81: "Regenschauer", 82: "Heftige Regenschauer", 85: "Leichte Schneeschauer", 86: "Starke Schneeschauer",
+                    95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Schweres Gewitter mit Hagel"
+                }
+            },
+            fr: {
+                name: "🇫🇷 Français",
+                dir: "ltr",
+                appTitle: "Météo Mondiale Live",
+                autoBadge: "MàJ auto : 2 min",
+                searchPlaceholder: "Pays, ville, district ou village...",
+                gpsBtn: "Position",
+                savedLabel: "Enregistrés :",
+                savedBadge: "Enregistré",
+                gpsLiveLabel: "GPS Exact",
+                ipLiveLabel: "Position Réseau",
+                savedCityLabel: "Lieu enregistré",
+                detectingGps: "Détection de votre position GPS...",
+                gpsUpdated: "Position détectée et enregistrée",
+                ipFallbackUsed: "Position réseau détectée et enregistrée",
+                gpsBlockedFallback: "GPS restreint — affichage du lieu enregistré",
+                updatingNow: "Mise à jour en cours...",
+                lastUpdated: "Mis à jour",
+                feelsLike: "Ressenti",
+                high: "Max",
+                low: "Min",
+                wind: "Vent",
+                windUnit: "km/h",
+                humidity: "Humidité",
+                pressure: "Pression",
+                uv: "Indice UV",
+                rainChance: "Précip.",
+                clouds: "Nuages",
+                hourlyTitle: "Prévisions heure par heure (24h)",
+                dailyTitle: "Prévisions sur 7 jours",
+                today: "Aujourd'hui",
+                now: "Maint.",
+                noResults: "Aucun village ou ville trouvé",
+                searching: "Recherche mondiale...",
+                placeTypes: { village: "Village", hamlet: "Hameau", town: "Bourg", city: "Ville", county: "District", district: "District", state: "Région", country: "Pays" },
+                windDirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+                footer: "Base mondiale des villages, districts et villes",
+                days: ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+                wmo: {
+                    0: "Ciel dégagé", 1: "Plutôt dégagé", 2: "Partiellement nuageux", 3: "Couvert",
+                    45: "Brouillard", 48: "Brouillard givrant", 51: "Bruine légère", 53: "Bruine modérée", 55: "Bruine dense",
+                    56: "Bruine verglaçante", 57: "Forte bruine verglaçante", 61: "Pluie légère", 63: "Pluie modérée", 65: "Forte pluie",
+                    66: "Pluie verglaçante", 67: "Forte pluie verglaçante", 71: "Neige légère", 73: "Neige modérée", 75: "Forte neige", 77: "Grains de neige",
+                    80: "Averses légères", 81: "Averses", 82: "Averses violentes", 85: "Averses de neige", 86: "Fortes averses de neige",
+                    95: "Orage", 96: "Orage avec grêle", 99: "Orage violent avec grêle"
+                }
+            },
+            es: {
+                name: "🇪🇸 Español",
+                dir: "ltr",
+                appTitle: "Clima Mundial Live",
+                autoBadge: "Auto-act.: 2 min",
+                searchPlaceholder: "País, ciudad, distrito o pueblo...",
+                gpsBtn: "Ubicación",
+                savedLabel: "Guardados:",
+                savedBadge: "Guardado",
+                gpsLiveLabel: "GPS Exacto",
+                ipLiveLabel: "Ubicación de red",
+                savedCityLabel: "Lugar guardado",
+                detectingGps: "Detectando ubicación GPS exacta...",
+                gpsUpdated: "Ubicación detectada y guardada",
+                ipFallbackUsed: "Ubicación detectada por red y guardada",
+                gpsBlockedFallback: "GPS restringido — mostrando lugar guardado",
+                updatingNow: "Actualizando datos...",
+                lastUpdated: "Actualizado",
+                feelsLike: "Sensación",
+                high: "Máx",
+                low: "Mín",
+                wind: "Viento",
+                windUnit: "km/h",
+                humidity: "Humedad",
+                pressure: "Presión",
+                uv: "Índice UV",
+                rainChance: "Precip.",
+                clouds: "Nubosidad",
+                hourlyTitle: "Pronóstico por hora (24h)",
+                dailyTitle: "Pronóstico de 7 días",
+                today: "Hoy",
+                now: "Ahora",
+                noResults: "No se encontraron pueblos ni ciudades",
+                searching: "Buscando en todo el mundo...",
+                placeTypes: { village: "Pueblo", hamlet: "Aldea", town: "Villa", city: "Ciudad", county: "Distrito", district: "Distrito", state: "Región", country: "País" },
+                windDirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+                footer: "Base de datos global de pueblos, distritos y ciudades",
+                days: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+                wmo: {
+                    0: "Cielo despejado", 1: "Mayormente despejado", 2: "Parcialmente nublado", 3: "Nublado",
+                    45: "Niebla", 48: "Niebla con escarcha", 51: "Llovizna ligera", 53: "Llovizna", 55: "Llovizna densa",
+                    56: "Llovizna helada", 57: "Llovizna helada densa", 61: "Lluvia ligera", 63: "Lluvia moderada", 65: "Lluvia fuerte",
+                    66: "Lluvia helada", 67: "Lluvia helada fuerte", 71: "Nieve ligera", 73: "Nieve moderada", 75: "Nieve fuerte", 77: "Granos de nieve",
+                    80: "Chubascos ligeros", 81: "Chubascos", 82: "Chubascos violentos", 85: "Chubascos de nieve", 86: "Fuertes chubascos de nieve",
+                    95: "Tormenta eléctrica", 96: "Tormenta con granizo", 99: "Tormenta severa con granizo"
+                }
+            },
+            zh: {
+                name: "🇨🇳 中文",
+                dir: "ltr",
+                appTitle: "全球实时天气",
+                autoBadge: "自动刷新: 2分钟",
+                searchPlaceholder: "搜索国家、城市、区县或村庄...",
+                gpsBtn: "我的位置",
+                savedLabel: "已保存:",
+                savedBadge: "已保存",
+                gpsLiveLabel: "精准GPS",
+                ipLiveLabel: "网络定位",
+                savedCityLabel: "已保存位置",
+                detectingGps: "正在获取精准GPS位置...",
+                gpsUpdated: "已获取并保存您的精准位置",
+                ipFallbackUsed: "已通过网络定位并保存",
+                gpsBlockedFallback: "GPS受限 — 显示已保存的位置",
+                updatingNow: "正在更新数据...",
+                lastUpdated: "更新时间",
+                feelsLike: "体感温度",
+                high: "最高",
+                low: "最低",
+                wind: "风速",
+                windUnit: "km/h",
+                humidity: "湿度",
+                pressure: "气压",
+                uv: "紫外线",
+                rainChance: "降水",
+                clouds: "云量",
+                hourlyTitle: "24小时预报",
+                dailyTitle: "7天天气预报",
+                today: "今天",
+                now: "现在",
+                noResults: "未找到村庄、区县或城市",
+                searching: "正在全球搜索...",
+                placeTypes: { village: "村庄", hamlet: "村落", town: "镇", city: "城市", county: "区/县", district: "区", state: "省/州", country: "国家" },
+                windDirs: ["北", "东北", "东", "东南", "南", "西南", "西", "西北"],
+                footer: "全球村庄、区县和城市气象数据库",
+                days: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+                wmo: {
+                    0: "晴朗", 1: "大部晴朗", 2: "多云", 3: "阴天",
+                    45: "雾", 48: "冻雾", 51: "小毛毛雨", 53: "毛毛雨", 55: "浓毛毛雨",
+                    56: "轻冻毛毛雨", 57: "浓冻毛毛雨", 61: "小雨", 63: "中雨", 65: "大雨",
+                    66: "冻雨", 67: "强冻雨", 71: "小雪", 73: "中雪", 75: "大雪", 77: "雪粒",
+                    80: "小阵雨", 81: "阵雨", 82: "强阵雨", 85: "小阵雪", 86: "强阵雪",
+                    95: "雷暴", 96: "雷暴伴冰雹", 99: "强雷暴伴冰雹"
+                }
+            },
+            hi: {
+                name: "🇮🇳 हिन्दी",
+                dir: "ltr",
+                appTitle: "वैश्विक लाइव मौसम",
+                autoBadge: "ऑटो-अपडेट: 2 मिनट",
+                searchPlaceholder: "देश, शहर, जिला या गाँव खोजें...",
+                gpsBtn: "मेरी लोकेशन",
+                savedLabel: "सहेजे गए:",
+                savedBadge: "सहेजा गया",
+                gpsLiveLabel: "सटीक GPS",
+                ipLiveLabel: "नेटवर्क लोकेशन",
+                savedCityLabel: "सहेजा गया स्थान",
+                detectingGps: "सटीक GPS लोकेशन प्राप्त हो रही है...",
+                gpsUpdated: "आपकी सटीक लोकेशन सहेजी गई",
+                ipFallbackUsed: "नेटवर्क से लोकेशन सहेजी गई",
+                gpsBlockedFallback: "GPS सीमित — सहेजा गया स्थान दिखाया जा रहा है",
+                updatingNow: "डेटा अपडेट हो रहा है...",
+                lastUpdated: "अपडेट किया गया",
+                feelsLike: "महसूस तापमान",
+                high: "अधिकतम",
+                low: "न्यूनतम",
+                wind: "हवा",
+                windUnit: "km/h",
+                humidity: "नमी",
+                pressure: "दबाव",
+                uv: "UV सूचकांक",
+                rainChance: "बारिश",
+                clouds: "बादल",
+                hourlyTitle: "प्रति घंटा पूर्वानुमान (24 घंटे)",
+                dailyTitle: "7-दिन का पूर्वानुमान",
+                today: "आज",
+                now: "अभी",
+                noResults: "कोई गाँव या शहर नहीं मिला",
+                searching: "दुनिया भर में खोज रहे हैं...",
+                placeTypes: { village: "गाँव", hamlet: "कस्बा", town: "नगर", city: "शहर", county: "जिला", district: "जिला", state: "राज्य", country: "देश" },
+                windDirs: ["उ", "उ-पू", "पू", "द-पू", "द", "द-प", "प", "उ-प"],
+                footer: "गाँवों, जिलों और शहरों का वैश्विक डेटाबेस",
+                days: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+                wmo: {
+                    0: "साफ़ आसमान", 1: "मुख्यतः साफ़", 2: "आंशिक बादल", 3: "घने बादल",
+                    45: "कोहरा", 48: "जमा देने वाला कोहरा", 51: "हल्की बूंदाबांदी", 53: "बूंदाबांदी", 55: "तेज़ बूंदाबांदी",
+                    56: "हल्की बर्फीली बूंदाबांदी", 57: "तेज़ बर्फीली बूंदाबांदी", 61: "हल्की बारिश", 63: "मध्यम बारिश", 65: "तेज़ बारिश",
+                    66: "बर्फीली बारिश", 67: "तेज़ बर्फीली बारिश", 71: "हल्की बर्फबारी", 73: "बर्फबारी", 75: "भारी बर्फबारी", 77: "बर्फ के कण",
+                    80: "हल्की बौछारें", 81: "बौछारें", 82: "तेज़ बौछारें", 85: "बर्फ की बौछारें", 86: "भारी बर्फ की बौछारें",
+                    95: "आंधी-तूफान", 96: "ओलों के साथ तूफान", 99: "भीषण तूफान और ओले"
+                }
+            },
+            ko: {
+                name: "🇰🇷 한국어",
+                dir: "ltr",
+                appTitle: "글로벌 실시간 날씨",
+                autoBadge: "자동 새로고침: 2분",
+                searchPlaceholder: "국가, 도시, 구/군 또는 마을 검색...",
+                gpsBtn: "내 위치",
+                savedLabel: "저장됨:",
+                savedBadge: "기기에 저장됨",
+                gpsLiveLabel: "정확한 GPS",
+                ipLiveLabel: "네트워크 위치",
+                savedCityLabel: "저장된 위치",
+                detectingGps: "정확한 GPS 위치를 찾는 중...",
+                gpsUpdated: "현재 위치가 감지되어 저장되었습니다",
+                ipFallbackUsed: "네트워크 위치가 저장되었습니다",
+                gpsBlockedFallback: "GPS 제한됨 — 저장된 위치 표시",
+                updatingNow: "데이터 업데이트 중...",
+                lastUpdated: "업데이트됨",
+                feelsLike: "체감 온도",
+                high: "최고",
+                low: "최저",
+                wind: "바람",
+                windUnit: "km/h",
+                humidity: "습도",
+                pressure: "기압",
+                uv: "자외선",
+                rainChance: "강수",
+                clouds: "구름",
+                hourlyTitle: "시간별 예보 (24시간)",
+                dailyTitle: "7일 예보",
+                today: "오늘",
+                now: "지금",
+                noResults: "마을이나 도시를 찾을 수 없습니다",
+                searching: "전 세계 검색 중...",
+                placeTypes: { village: "마을", hamlet: "부락", town: "읍/면", city: "도시", county: "군", district: "구", state: "도/주", country: "국가" },
+                windDirs: ["북", "북동", "동", "남동", "남", "남서", "서", "북서"],
+                footer: "전 세계 마을, 지역 및 도시 기상 데이터베이스",
+                days: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+                wmo: {
+                    0: "맑음", 1: "대체로 맑음", 2: "구름 조금", 3: "흐림",
+                    45: "안개", 48: "서리 안개", 51: "가벼운 이슬비", 53: "이슬비", 55: "짙은 이슬비",
+                    56: "가벼운 어는 이슬비", 57: "짙은 어는 이슬비", 61: "약한 비", 63: "비", 65: "강한 비",
+                    66: "어는 비", 67: "강한 어는 비", 71: "약한 눈", 73: "눈", 75: "폭설", 77: "싸라기눈",
+                    80: "약한 소나기", 81: "소나기", 82: "강한 소나기", 85: "약한 눈보라", 86: "강한 눈보라",
+                    95: "뇌우", 96: "우박을 동반한 뇌우", 99: "강한 우박 뇌우"
+                }
+            },
+            ja: {
+                name: "🇯🇵 日本語",
+                dir: "ltr",
+                appTitle: "世界ライブ天気",
+                autoBadge: "自動更新: 2分",
+                searchPlaceholder: "国、都市、区、村を検索...",
+                gpsBtn: "現在地",
+                savedLabel: "保存済み:",
+                savedBadge: "保存されました",
+                gpsLiveLabel: "高精度GPS",
+                ipLiveLabel: "ネットワーク位置",
+                savedCityLabel: "保存された場所",
+                detectingGps: "正確なGPS位置を取得中...",
+                gpsUpdated: "現在地が検出され保存されました",
+                ipFallbackUsed: "ネットワーク位置が保存されました",
+                gpsBlockedFallback: "GPS制限中 — 保存された場所を表示",
+                updatingNow: "データを更新中...",
+                lastUpdated: "更新時刻",
+                feelsLike: "体感温度",
+                high: "最高",
+                low: "最低",
+                wind: "風速",
+                windUnit: "km/h",
+                humidity: "湿度",
+                pressure: "気圧",
+                uv: "UV指数",
+                rainChance: "降水",
+                clouds: "雲量",
+                hourlyTitle: "1時間ごとの予報 (24時間)",
+                dailyTitle: "7日間の天気予報",
+                today: "今日",
+                now: "現在",
+                noResults: "村や都市が見つかりません",
+                searching: "世界中を検索中...",
+                placeTypes: { village: "村", hamlet: "集落", town: "町", city: "市", county: "郡", district: "区", state: "都道府県", country: "国" },
+                windDirs: ["北", "北東", "東", "南東", "南", "南西", "西", "北西"],
+                footer: "世界中の村・地区・都市の気象データベース",
+                days: ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"],
+                wmo: {
+                    0: "快晴", 1: "晴れ", 2: "一部曇り", 3: "曇り",
+                    45: "霧", 48: "着氷性の霧", 51: "弱い霧雨", 53: "霧雨", 55: "強い霧雨",
+                    56: "弱い着氷性霧雨", 57: "強い着氷性霧雨", 61: "小雨", 63: "雨", 65: "大雨",
+                    66: "着氷性の雨", 67: "強い着氷性の雨", 71: "小雪", 73: "雪", 75: "大雪", 77: "霧雪",
+                    80: "弱いにわか雨", 81: "にわか雨", 82: "激しいにわか雨", 85: "弱いにわか雪", 86: "激しいにわか雪",
+                    95: "雷雨", 96: "ひょうを伴う雷雨", 99: "激しいひょうと雷雨"
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. PERSISTENT STORAGE & APPLICATION STATE
+         * ============================================================================
+         */
+        const STORAGE_KEYS = {
+            LANG: "global_weather_lang_v2",
+            ACTIVE_LOCATION: "global_weather_active_loc_v2",
+            SAVED_LIST: "global_weather_saved_list_v2"
+        };
+
+        const AUTO_REFRESH_SECONDS = 120; // Exact 2 minutes
+        let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || "tg";
+        if (!LANGUAGES[currentLang]) currentLang = "tg";
+
+        // Load previously saved active location from localStorage (or default to Dushanbe)
+        function loadInitialLocation() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_LOCATION);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
+                        return { ...parsed, hasSaved: true };
+                    }
+                }
+            } catch (e) {
+                console.warn("Storage read error:", e);
+            }
+            return {
+                lat: 38.5598,
+                lon: 68.7870,
+                name: "Душанбе",
+                subtext: "Тоҷикистон",
+                type: "city",
+                source: "saved",
+                hasSaved: false
+            };
+        }
+
+        const initialLoc = loadInitialLocation();
+
+        let state = {
+            lat: initialLoc.lat,
+            lon: initialLoc.lon,
+            placeName: initialLoc.name,
+            placeSubtext: initialLoc.subtext,
+            placeType: initialLoc.type || "city",
+            locationSource: initialLoc.source || "saved", // "gps" | "ip" | "saved"
+            hasSavedLocation: initialLoc.hasSaved,
+            weatherData: null,
+            lastUpdated: null,
+            secondsRemaining: AUTO_REFRESH_SECONDS,
+            isFetching: false
+        };
+
+        let countdownTimer = null;
+        let searchDebounce = null;
+
+        /**
+         * Save active location & maintain recent saved places list in localStorage
+         */
+        function persistActiveLocation(locObj) {
+            try {
+                const record = {
+                    lat: Number(locObj.lat),
+                    lon: Number(locObj.lon),
+                    name: locObj.name,
+                    subtext: locObj.subtext || "",
+                    type: locObj.type || "city",
+                    source: locObj.source || "saved",
+                    updatedAt: Date.now()
+                };
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_LOCATION, JSON.stringify(record));
+                state.hasSavedLocation = true;
+
+                // Also store in quick-access saved places list (max 6 unique locations)
+                let list = [];
+                try {
+                    list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_LIST) || "[]");
+                } catch (_) { list = []; }
+
+                // Deduplicate by close coordinates (~1km) or identical name
+                list = list.filter(item =>
+                    !(Math.abs(item.lat - record.lat) < 0.015 && Math.abs(item.lon - record.lon) < 0.015) &&
+                    item.name.toLowerCase() !== record.name.toLowerCase()
+                );
+                list.unshift(record);
+                if (list.length > 6) list = list.slice(0, 6);
+                localStorage.setItem(STORAGE_KEYS.SAVED_LIST, JSON.stringify(list));
+
+                renderSavedPlacesBar();
+            } catch (e) {
+                console.warn("Could not save location to localStorage:", e);
+            }
+        }
+
+        function removeSavedPlace(index, event) {
+            event.stopPropagation();
+            try {
+                let list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_LIST) || "[]");
+                list.splice(index, 1);
+                localStorage.setItem(STORAGE_KEYS.SAVED_LIST, JSON.stringify(list));
+                renderSavedPlacesBar();
+            } catch (e) {}
+        }
+
+        function renderSavedPlacesBar() {
+            const bar = document.getElementById("saved-places-bar");
+            const container = document.getElementById("saved-places-chips");
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_LIST) || "[]");
+            } catch (_) { list = []; }
+
+            if (!list || list.length === 0) {
+                bar.classList.add("hidden");
+                return;
+            }
+
+            bar.classList.remove("hidden");
+            container.innerHTML = list.map((item, idx) => {
+                const isActive = Math.abs(item.lat - state.lat) < 0.015 && Math.abs(item.lon - state.lon) < 0.015;
+                return `
+                    <div onclick="selectSavedPlace(${idx})"
+                        class="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium shrink-0 cursor-pointer transition ${isActive ? 'bg-white/25 border border-white/40 text-white shadow' : 'glass-dark text-white/80 hover:bg-white/15'}">
+                        <i class="fa-solid ${item.source === 'gps' ? 'fa-location-crosshairs text-emerald-300' : 'fa-location-dot text-amber-300'} text-[10px]"></i>
+                        <span>${item.name}</span>
+                        <button type="button" onclick="removeSavedPlace(${idx}, event)" class="ml-1 text-white/40 hover:text-rose-300 transition">
+                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.selectSavedPlace = function(index) {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_LIST) || "[]");
+                const chosen = list[index];
+                if (!chosen) return;
+                state.lat = chosen.lat;
+                state.lon = chosen.lon;
+                state.placeName = chosen.name;
+                state.placeSubtext = chosen.subtext;
+                state.placeType = chosen.type || "city";
+                state.locationSource = chosen.source || "saved";
+                persistActiveLocation(chosen);
+                fetchWeatherAndRender(false);
+            } catch (e) {}
+        };
+
+        /**
+         * ============================================================================
+         * 3. LANGUAGE INITIALIZATION & UI TRANSLATION
+         * ============================================================================
+         */
+        function initLanguageSelectors() {
+            const mobileSel = document.getElementById("lang-select-mobile");
+            const desktopSel = document.getElementById("lang-select-desktop");
+
+            const optionsHtml = Object.entries(LANGUAGES)
+                .map(([code, obj]) => `<option value="${code}" class="bg-slate-900 text-white">${obj.name}</option>`)
+                .join("");
+
+            mobileSel.innerHTML = optionsHtml;
+            desktopSel.innerHTML = optionsHtml;
+            mobileSel.value = currentLang;
+            desktopSel.value = currentLang;
+
+            const handleLangChange = async (e) => {
+                currentLang = e.target.value;
+                localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
+                mobileSel.value = currentLang;
+                desktopSel.value = currentLang;
+                applyLanguageToUI();
+
+                // Re-localize current place name in the newly selected language!
+                await reverseGeocodeLocation(state.lat, state.lon, true);
+                renderWeather();
+            };
+
+            mobileSel.addEventListener("change", handleLangChange);
+            desktopSel.addEventListener("change", handleLangChange);
+        }
+
+        function applyLanguageToUI() {
+            const t = LANGUAGES[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = t.dir;
+
+            document.getElementById("ui-app-title").textContent = t.appTitle;
+            document.getElementById("ui-auto-badge").textContent = t.autoBadge;
+  
